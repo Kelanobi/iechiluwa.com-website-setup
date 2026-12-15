@@ -10,6 +10,7 @@
 <body>
   <header class="top">
     <div><strong>Website editor</strong><span>Innocent Chiluwa</span></div>
+    <span id="account-type" hidden></span>
     <button type="button" id="logout" class="plain" hidden>Sign out</button>
   </header>
   <main>
@@ -17,6 +18,13 @@
     <section id="signin" class="card login" hidden>
       <h1 id="signin-title">Sign in</h1>
       <form id="login-form">
+        <div id="role-field" class="field">
+          <label for="role">Account</label>
+          <select id="role">
+            <option value="admin">Administrator</option>
+            <option value="editor">Editor</option>
+          </select>
+        </div>
         <label for="password">Password</label>
         <input id="password" type="password" required maxlength="200" autocomplete="current-password">
         <button type="submit" class="primary" id="signin-button">Sign in</button>

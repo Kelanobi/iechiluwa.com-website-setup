@@ -8,7 +8,9 @@ let pending = false;
 let pages = {};
 let themes = {};
 let view = { mode:'overview' };
+let accountRole;
 const invitation=new URLSearchParams(window.location.hash.slice(1)).get('invite')||'';
+if(invitation) history.replaceState(null,'',window.location.pathname+window.location.search);
 
 function element(tag,text,attributes={}) {
   const node=document.createElement(tag);
@@ -172,6 +174,7 @@ async function openView(mode='overview',name='',options={}) {
       ['Edit institutional roles',()=>openView('page','teaching.html',{section:'institutional-roles'})]
     ]));
     const admin=element('div',null,{class:'actions'});
+    if(accountRole==='admin') admin.append(button('Manage editor access',guarded(showAccess),'secondary'));
     admin.append(link('Download published website','/api/export'),
       button('Discard unpublished changes',guarded(async()=>{
         if(confirm('Discard all unpublished changes?')){
@@ -188,6 +191,38 @@ async function openView(mode='overview',name='',options={}) {
   } else {
     renderRecords(mode,data.items,options);
   }
+}
+async function showAccess() {
+  const access=await request('access');
+  showTitle('Manage editor access',[button('Back to overview',guarded(()=>openView()))]);
+  const card=element('section',null,{class:'card'});
+  const status=access.editorActive?'Editor account active.':'The editor account has not been set up yet.';
+  card.append(element('p',status));
+  if(access.invitationExpires) card.append(element('p','A setup link is valid until '+new Date(access.invitationExpires).toLocaleString()+'.'));
+  const actions=element('div',null,{class:'actions'});
+  actions.append(button(access.editorActive?'Create password reset link':'Create invitation',guarded(async()=>{
+    const delivery=await request('access/invite',{});
+    await showAccess();
+    const field=makeField({label:'Private invitation link',kind:'short',value:delivery.url});
+    field.input.readOnly=true;
+    editor.lastElementChild.append(field.wrapper,button('Copy link',guarded(async()=>{
+      await navigator.clipboard.writeText(delivery.url);
+      notify('Invitation link copied.');
+    }),'secondary'));
+    field.input.focus();
+    field.input.select();
+  }),'primary'));
+  if(access.invitationExpires) actions.append(button('Cancel invitation',guarded(async()=>{
+    await request('access/cancel',{});
+    await showAccess();
+  }),'plain'));
+  if(access.editorActive) actions.append(button('Remove editor access',guarded(async()=>{
+    if(!confirm('Remove the editor account and sign it out on all devices?')) return;
+    await request('access/remove',{});
+    await showAccess();
+  }),'danger'));
+  card.append(actions);
+  editor.append(card);
 }
 function renderPage(name,groups,{section}={}) {
   showTitle(pages[name],[button('Add a section',guarded(()=>entryForm(name,null)))]);
@@ -374,20 +409,29 @@ async function start() {
   $('#workspace').hidden=!session.authenticated;
   $('#logout').hidden=!session.authenticated;
   if(session.authenticated) {
+    accountRole=session.role;
+    $('#account-type').hidden=false;
+    $('#account-type').textContent=accountRole==='admin'?'Administrator':'Editor';
     const data=await request('content');
     pages=data.pages;
     initMenu();
     await openView();
   } else {
+    $('#role-field').hidden=Boolean(invitation)||session.setup;
     $('#signin-title').textContent=session.setup?'Set your editor password':'Sign in';
     $('#signin-button').textContent=session.setup?'Create password':'Sign in';
     $('#password').autocomplete=session.setup?'new-password':'current-password';
     $('#password').minLength=session.setup?12:0;
+    if(invitation&&!session.setup){
+      $('#login-form').hidden=true;
+      notify('This invitation is invalid, expired or already used.',true);
+      $('#signin').append(link('Open regular sign-in','/editor/sign-in'));
+    }
   }
 }
 $('#login-form').addEventListener('submit',guarded(async event=>{
   event.preventDefault();
-  await request('login',{password:$('#password').value,invite:invitation});
+  await request('login',{password:$('#password').value,role:$('#role').value,invite:invitation});
   $('#password').value='';
   window.location.replace('/editor/');
 }));

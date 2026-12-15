@@ -3,7 +3,7 @@
 ## First sign-in
 
 1. Open the private invitation Kelvin sends. On **Set your editor password**, choose a password of at least 12 characters and click **Create password**.
-2. Bookmark the [regular editor sign-in page](https://iechiluwa.com/editor/sign-in) once Kelvin confirms it is ready. You can open it from any laptop or phone and use the password you created. The invitation is for first-time setup.
+2. Bookmark the [regular editor sign-in page](https://iechiluwa.com/editor/sign-in) once Kelvin confirms it is ready. On any laptop or phone, select **Editor** and enter your password. The invitation expires after 48 hours and can be used once.
 3. On a phone, choose a page from the **Website section** menu. If you forget your password, contact Kelvin for a reset link.
 
 ## Make a change

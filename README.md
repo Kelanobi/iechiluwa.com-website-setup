@@ -2,6 +2,8 @@
 
 Public academic site and password-protected editor for [iechiluwa.com](https://iechiluwa.com/). The [editor sign-in](https://iechiluwa.com/editor/sign-in) uses the main domain once the connection and HTTPS are active.
 
+The editor has separate Administrator and Editor accounts. Both can edit and publish content. Only the Administrator can invite, reset or remove the Editor.
+
 | File or folder | Purpose |
 | --- | --- |
 | `site/` | Public pages, scripts, images, publication artwork and media kit |

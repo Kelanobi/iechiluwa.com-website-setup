@@ -5,7 +5,7 @@
 1. Kelvin registered `iechiluwa.com` through Spaceship and bought Hostinger Single web hosting. Spaceship handles registration and renewal. Hostinger runs the site.
 2. Kelvin created an Express Node.js app on a temporary `hostingersite.com` address. The first archive produced a startup error because Hostinger’s launcher used CommonJS. The revised `server.js` entry point loads the application asynchronously. Kelvin uploaded and successfully deployed the startup fix.
 3. Kelvin created and assigned a Hostinger MySQL database, entered its connection settings in hPanel and set the temporary HTTPS address as `PUBLIC_ORIGIN`. The hosted CMS is independent of the earlier laptop-only editor.
-4. The original CMS content was imported. Kelvin created and tested the first editor password using a one-time invitation. This release supports one editor account.
+4. The original CMS content was imported. Kelvin created and tested the first editor password using a one-time invitation.
 5. Kelvin redeployed the hardened build. The **Discuss a project** button was squared off and spaced farther below the Consultancy introduction, and Kelvin verified the result on the temporary site. The dependency lock pins `css-what` to `8.1.0` to address the advisories shown by Hostinger. The clean local production dependency scan reported zero known findings at the time. Local tests covered uploads, publishing, sign-in and data persistence after restart.
 6. Hostinger attached `iechiluwa.com` to the existing app. Kelvin replaced the two Spaceship nameservers with `orbit.dns-parking.com` and `horizon.dns-parking.com`, then confirmed the change in hPanel. The .com registry showed the new nameservers. At the last check, the public HTTPS address was still pending.
 
@@ -20,8 +20,9 @@ The exact ZIP already deployed on Hostinger predates this repository. This check
 
 ## Give Prof. Chiluwa access
 
-- Decide who will own the current editor account. Using a fresh invitation replaces the existing password and signs out existing sessions. Separate Kelvin and Professor accounts require a future change to the app.
-- Once the permanent sign-in page works, generate a fresh random invitation secret, set it as `EDITOR_INVITE_TOKEN` in hPanel and apply the change. Privately share a link in the form `https://iechiluwa.com/editor/sign-in#invite=<token>`. The recipient chooses a password of at least 12 characters. Remove the consumed token from hPanel once setup is complete.
+- Deploy the two-account release to the existing app and database. Kelvin’s existing password is the **Administrator** password. Sessions from the previous single-account release will require a fresh sign-in. Existing pages, drafts and uploads use the same database records.
+- Once the permanent sign-in page works, choose **Administrator** and sign in. Open **Overview → Manage editor access → Create invitation** and privately share the generated link with Prof. Chiluwa. It expires after 48 hours and works once. He chooses his own password, then selects **Editor** for future sign-ins.
+- If he forgets his password, use **Create password reset link** in the same screen. His earlier sessions are signed out when he sets a new password. **Remove editor access** revokes his password, sessions and any pending link. Neither action changes Kelvin’s password.
 - Include the [regular sign-in link](https://iechiluwa.com/editor/sign-in) and the [editor guide](EDITOR-GUIDE.md). Walk through one real edit using **Save draft → Preview draft → Publish**.
 - Routine content changes belong in the editor. Layout changes and editor features go through this source repository.
 
@@ -33,12 +34,12 @@ The exact ZIP already deployed on Hostinger predates this repository. This check
 | `DB_HOST`, `DB_PORT` | Existing database connection settings. The initial setup used `127.0.0.1` and `3306`. |
 | `DB_NAME`, `DB_USER`, `DB_PASSWORD` | Existing Hostinger MySQL connection details. Keep them in hPanel. |
 | `IMPORT_LOCAL_CONTENT` | Leave unset for a clean source deployment. Set to `yes` to import an approved private snapshot into a fresh database, then remove it. The snapshot is supplied privately as `initial-content.json` at the package root. |
-| `EDITOR_INVITE_TOKEN` | Random private token used once for setup or password reset |
+| `EDITOR_INVITE_TOKEN` | Random private token used once for Administrator setup or recovery. The Editor invitation is created inside the app. |
 | `PORT` | Assigned by Hostinger |
 
 ## Maintain and recover the site
 
 - Before a major change, export a full MySQL backup privately and keep the last working deployment. The database contains live edits, drafts, uploaded files and editor access data. **Download published website** in the editor exports public pages only.
 - Redeploy source changes to the existing app with its existing database. Following a release, check the public pages, editor and CV.
-- An application rollback changes the deployed code version. Database content has its own backup and restore process.
+- An application rollback changes the deployed code version. Database content has its own backup and restore process. Keep the current two-account release as a recovery point so both accounts remain available.
 - Keep database exports, credentials, original migration snapshots and invitation links outside this public repository. In a new installation, replace the fallback CV with the approved file through the editor.
