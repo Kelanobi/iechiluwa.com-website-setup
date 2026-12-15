@@ -1,0 +1,70 @@
+:root{color-scheme:light;--ink:#16283b;--muted:#496279;--blue:#225f96;--line:#d9e4ed;--light:#f2f7fb;--surface:#fff;font:16px/1.45 "Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:var(--light)}
+.top,main{width:min(1240px,100%);margin:auto;padding-inline:clamp(1rem,4vw,3rem)}
+.top{display:flex;justify-content:space-between;align-items:center;padding-block:1.25rem;border-bottom:1px solid var(--line)}
+.top span{display:block;color:var(--muted);font-size:.9rem}
+main{padding-block:1.5rem 3rem}
+h1{font-size:clamp(1.65rem,3vw,2.3rem);line-height:1.13;margin:0 0 1rem;letter-spacing:-.035em}
+h2{font-size:1.12rem;margin:0}
+p{margin:.4rem 0 1rem}
+a{color:var(--blue);font-weight:600;text-underline-offset:.22em}
+button,input,textarea,select{font:inherit}
+button{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:.58rem .85rem;border-radius:.55rem;font-weight:600;cursor:pointer;min-height:44px}
+button:hover:not(:disabled){border-color:var(--blue);color:var(--blue)}
+button:disabled{opacity:.55;cursor:default}
+button.primary{background:#245c8d;color:white;border-color:#245c8d}
+button.primary:hover:not(:disabled){background:#18456f;color:white}
+button.plain{background:transparent}
+button.danger{color:#8b2630}
+:focus-visible{outline:3px solid #3981bb;outline-offset:3px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:.85rem;padding:clamp(.8rem,2vw,1.4rem)}
+.login{max-width:28rem;margin:1.6rem auto}
+.login button[type=submit]{display:block;margin-top:1.15rem}
+#workspace{display:grid;grid-template-columns:14rem minmax(0,1fr);gap:clamp(.8rem,3vw,1.8rem)}
+.mobile-navigation{display:none}
+.sidebar{display:grid;align-content:start;gap:.25rem}
+#page-menu{display:contents}
+.nav-button{text-align:left;background:transparent;border-color:transparent}
+.nav-button[aria-current="true"]{color:#18456f;background:#e1eef8;border-color:#bad2e8}
+.publish-bar,.title-row,.summary-row,.record,.actions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.65rem}
+.publish-bar{margin-bottom:1.4rem}
+#draft-status{color:var(--muted);font-size:.9rem;font-weight:600}
+#status{padding:.85rem 1rem;background:#e1eef8;border:1px solid #b6cfe4;border-radius:.55rem;margin-bottom:1rem}
+#status.error{background:#fff0f1;border-color:#edc2c7;color:#84212a}
+.title-row{margin-bottom:1rem}
+.title-row h1{margin-bottom:0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:.7rem;margin-bottom:1.4rem}
+.tile{min-height:62px;text-align:left}
+.stack{display:grid;gap:.7rem}
+.record{padding:.65rem 0;border-bottom:1px solid var(--line)}
+.record:last-child{border-bottom:0}
+.record strong{overflow-wrap:anywhere}
+.record small,.hint{display:block;color:var(--muted);font-size:.875rem}
+.hint{margin:.25rem 0 .85rem}
+details.card>summary{cursor:pointer;font-weight:650}
+details.card[open]>summary{margin-bottom:1rem}
+.field{margin:0 0 1rem;min-width:0}
+label{display:block;font-weight:600;margin-bottom:.3rem}
+.check{display:flex;align-items:center;gap:.55rem}
+input:not([type=checkbox]),textarea,select{width:100%;padding:.65rem .75rem;border:1px solid #aec2d4;border-radius:.45rem;color:var(--ink);background:white}
+input[type=checkbox]{width:1.05rem;height:1.05rem}
+textarea{display:block;resize:vertical;min-height:6.2rem}
+textarea.article-body{min-height:16rem}
+input[type=file]{margin-top:.4rem}
+form .actions{justify-content:flex-start}
+.link-row{display:grid;gap:.55rem;grid-template-columns:1fr 1.4fr .54fr auto;align-items:end;border-bottom:1px solid var(--line);margin-bottom:.7rem}
+.link-row .field{margin-bottom:.7rem}
+.clean-list{display:grid;gap:.4rem;padding:0;list-style:none}
+@media(max-width:760px){
+ #workspace{grid-template-columns:1fr;gap:.9rem}
+ .sidebar{display:none}
+ .mobile-navigation{display:block}
+ .link-row{grid-template-columns:1fr 1fr}
+}
+@media(max-width:420px){.tiles,.link-row{grid-template-columns:1fr}}
+
+.email-options { margin:0 0 1rem; border-bottom:1px solid var(--line); }
+.email-options summary { cursor:pointer; padding:.55rem 0; font-weight:600; color:var(--blue); }
+.email-options[open] summary { margin-bottom:.65rem; }

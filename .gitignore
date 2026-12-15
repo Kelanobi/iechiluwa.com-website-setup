@@ -1,0 +1,13 @@
+node_modules/
+.data/
+.env
+.env.*
+*.env
+initial-content.json
+*.sql
+*.sql.gz
+*.bak
+*.pem
+*.key
+/*.zip
+*.log
