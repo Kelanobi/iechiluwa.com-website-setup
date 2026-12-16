@@ -79,10 +79,10 @@ function page(files,name) {
   return load(source);
 }
 function save(files,name,$) { files[name]=$.html(); }
-const articleMenuLink=href=>href?.split(/[?#]/,1)[0].toLowerCase()==='articles.html';
 
 export async function applyProfessorProfileUpdate(store) {
-  const needsUpdate=state=>!state.professorProfileUpdated&&(state.revision||state.account||state.seedImported);
+  const needsUpdate=state=>(!state.professorProfileUpdated||!state.homepageArticleLinkRestored)&&
+    (state.revision||state.account||state.seedImported);
   if(!needsUpdate(await store.read())) return;
   await store.transaction(state=>{
     if(!needsUpdate(state)) return;
@@ -90,7 +90,7 @@ export async function applyProfessorProfileUpdate(store) {
     const qualifications=template('#qualifications .chapter-body > ul').toString();
     const recognition=template('#recognition').toString();
     for(const files of [state.live,state.draft]){
-      if(typeof files['about.html']==='string'){
+      if(!state.professorProfileUpdated&&typeof files['about.html']==='string'){
         const $=page(files,'about.html');
         const body=$('#qualifications .chapter-body').first();
         const list=body.children('dl.timeline, ul.plain-list').first();
@@ -99,16 +99,20 @@ export async function applyProfessorProfileUpdate(store) {
         $('#recognition').replaceWith(recognition);
         save(files,'about.html',$);
       }
-      if(typeof files['index.html']==='string'){
+      if(!state.homepageArticleLinkRestored&&typeof files['index.html']==='string'){
         const $=page(files,'index.html');
-        const links=$('#main a, header #nav a').filter((_,a)=>articleMenuLink($(a).attr('href')));
-        if(links.length){
-          links.remove();
+        const menu=$('header #nav');
+        if(menu.length&&!menu.find('a[href="articles.html"]').length){
+          const item=$('<a href="articles.html">Articles</a>');
+          const teaching=menu.children('a[href="teaching.html"]').first();
+          if(teaching.length) teaching.before(item);
+          else menu.append(item);
           save(files,'index.html',$);
         }
       }
     }
     state.professorProfileUpdated=true;
+    state.homepageArticleLinkRestored=true;
     state.revision++;
   });
 }
@@ -408,12 +412,11 @@ export function updatePaper(files,data) {
 
 export function siteLinks(files) {
   const $=page(files,'index.html'), contact=page(files,'contact.html');
-  const menuPage=page(files,'about.html');
   const emails=contact('#enquiries a[href^="mailto:"]').map((_,el)=>emailField(contact(el).attr('href'),'recipient')).get();
   const result={identity:{name:$('header a.name').text(),tagline:$('footer .foot p').first().text(),primary:emails[0]||'',secondary:emails[1]||''}};
-  for(const [kind,select,selector] of [['menu',menuPage,'header #nav a'],['profiles',$,'footer nav a']]){
-    result[kind]=select(selector).toArray().map(el=>{
-      const a=select(el), mark=a.children('span').text();
+  for(const [kind,selector] of [['menu','header #nav a'],['profiles','footer nav a']]){
+    result[kind]=$(selector).toArray().map(el=>{
+      const a=$(el), mark=a.children('span').text();
       const visible=a.text().trim();
       return {label:a.attr('aria-label')?.split(' (opens')[0]||(mark&&visible.startsWith(mark+' ')?visible.slice(mark.length+1):visible),href:a.attr('href'),mark};
     });
@@ -447,7 +450,6 @@ export function updateLinks(files,data) {
       for(const row of list) {
         const label=text(row.label,150).trim(), href=safeUrl(row.href);
         if(!label) throw new Error('Give every link a label.');
-        if(kind==='menu'&&name==='index.html'&&articleMenuLink(href)) continue;
         const a=add($,nav,'a',null,{href});
         if(href===name||(href==='articles.html'&&name.startsWith('article-'))) a.attr('aria-current','page');
         if(/^https?:/i.test(href)) a.attr({target:'_blank',rel:'noopener noreferrer'});
