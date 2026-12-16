@@ -18,6 +18,11 @@ The exact ZIP already deployed on Hostinger predates this repository. This check
 3. In a fresh browser window, check the [homepage](https://iechiluwa.com/), the [Consultancy page](https://iechiluwa.com/consultancy.html) and the CV on **Contact**. Sign in at the [permanent editor address](https://iechiluwa.com/editor/sign-in). Save and preview a reversible edit, then restore the text. Check that the draft preview requires sign-in.
 4. Review **Security → Vulnerabilities** for the active build. Review any saved test drafts before handing over the account. **Discard unpublished changes** clears every saved draft.
 
+## Make the site discoverable
+
+- In Google Search Console, verify the `iechiluwa.com` Domain property using the TXT record in Hostinger DNS. Keep that record in place. Use **URL inspection** to check the homepage or About page. [Google’s verification guide](https://support.google.com/webmasters/answer/9008080)
+- Once the search visibility update is deployed, submit [https://iechiluwa.com/sitemap.xml](https://iechiluwa.com/sitemap.xml) in Google Search Console under **Sitemaps** and in Bing Webmaster Tools. The sitemap includes the public pages and published articles. Drafts, sample articles and editor pages are omitted. The public pages are open to search crawlers. [Google’s sitemap guide](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap)
+
 ## Give Prof. Chiluwa access
 
 - Deploy the two-account release to the existing app and database. Kelvin’s existing password is the **Administrator** password. Sessions from the previous single-account release will require a fresh sign-in. Existing pages, drafts and uploads use the same database records.

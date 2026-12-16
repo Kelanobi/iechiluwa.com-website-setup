@@ -153,6 +153,36 @@ app.use((req,res,next)=>{
   if(hosted) res.set('Strict-Transport-Security','max-age=31536000');
   next();
 });
+app.use(['/api','/editor','/preview'],(_,res,next)=>{
+  res.set('X-Robots-Tag','noindex');
+  next();
+});
+app.get('/robots.txt',(_,res)=>{
+  res.type('text/plain').send([
+    'User-agent: *',
+    'Disallow: /api/',
+    'Disallow: /preview/',
+    'Sitemap: '+new URL('/sitemap.xml',origin).href,
+    ''
+  ].join('\n'));
+});
+app.get('/sitemap.xml',async(_,res)=>{
+  const {live}=await store.read();
+  const pages=Object.keys(content.pages).filter(name=>live[name]!==null);
+  const articles=content.articleRecords(live).filter(article=>!article.sample)
+    .map(article=>'article-'+article.id+'.html').filter(content.isManagedFile);
+  const urls=[...pages,...articles].map(name=>{
+    const url=new URL(name==='index.html'?'/':'/'+name,origin);
+    return '  <url><loc>'+url.href+'</loc></url>';
+  });
+  res.type('application/xml').send([
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...urls,
+    '</urlset>',
+    ''
+  ].join('\n'));
+});
 app.use('/api',(req,res,next)=>{
   if(req.method==='POST'&&(req.get('Origin')!==origin.origin||!req.is('application/json'))) return next(error(403,'Open the editor directly and try again.'));
   next();
