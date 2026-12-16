@@ -45,6 +45,7 @@ The exact ZIP already deployed on Hostinger predates this repository. This check
 ## Maintain and recover the site
 
 - Before a major change, export a full MySQL backup privately and keep the last working deployment. The database contains live edits, drafts, uploaded files and editor access data. **Download published website** in the editor exports public pages only.
+- The profile update applies the approved Qualifications and Recognition text and removes the Articles link from the homepage. On first startup it also updates any saved copies of those two pages in MySQL, including drafts, so older copies do not override the approved changes. The Articles page remains available from the other public pages and in the editor.
 - Redeploy source changes to the existing app with its existing database. Following a release, check the public pages, editor and CV. Test the first visit after the restart. The startup update lets requests wait up to eight seconds for the app to become ready. If a 503 persists, check the Hostinger **Runtime logs** for a startup or database error.
 - An application rollback changes the deployed code version. Database content has its own backup and restore process. Keep the current two-account release as a recovery point so both accounts remain available.
 - Keep database exports, credentials, original migration snapshots and invitation links outside this public repository. In a new installation, replace the fallback CV with the approved file through the editor.
