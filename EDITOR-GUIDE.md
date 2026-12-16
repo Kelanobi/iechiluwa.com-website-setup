@@ -15,8 +15,8 @@
 
 | To change | Where to go |
 | --- | --- |
-| Post an article | **Overview → Add an article**. Enter the title, topic, summary and body. Leave a blank line between paragraphs. |
-| Edit or remove a sample | **Articles → Manage articles → Edit** next to the article. Use **Remove** if needed. |
+| Publish a blog post | **Overview → Add a blog post**. Enter the title, topic, summary and post text. Leave a blank line between paragraphs. |
+| Edit or remove a sample | **Blog → Manage blog posts → Edit** next to the post. Use **Remove** if needed. |
 | Add a book or flyer | **Overview → Add a book**. Enter its details, upload the cover or flyer, and tick **Show the flyer on the homepage** if you want it featured. |
 | Add a journal article or chapter | **Overview → Add a publication**. Enter the citation, link, catalogue section and theme. |
 | Replace the CV | **Overview → Upload a new CV**. Choose the PDF and save. Publishing updates the CV on **Contact**. |

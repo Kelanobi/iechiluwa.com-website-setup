@@ -166,7 +166,7 @@ async function openView(mode='overview',name='',options={}) {
   if(mode==='overview') {
     showTitle('What would you like to change?');
     editor.append(quickTiles([
-      ['Add an article',()=>openView('articles','',{add:true})],
+      ['Add a blog post',()=>openView('articles','',{add:true})],
       ['Add a book',()=>openView('books','',{add:true})],
       ['Add a publication',()=>openView('papers','',{add:true})],
       ['Upload a new CV',()=>openView('page','contact.html',{section:'cv'})],
@@ -228,7 +228,7 @@ function renderPage(name,groups,{section}={}) {
   showTitle(pages[name],[button('Add a section',guarded(()=>entryForm(name,null)))]);
   if(name==='articles.html'||name==='publications.html'||name==='index.html'){
     const links=[];
-    if(name==='articles.html') links.push(['Manage articles',()=>openView('articles')]);
+    if(name==='articles.html') links.push(['Manage blog posts',()=>openView('articles')]);
     if(name==='index.html'||name==='publications.html') links.push(['Manage books and featured flyers',()=>openView('books')]);
     if(name==='publications.html') links.push(['Manage journal articles and chapters',()=>openView('papers')]);
     editor.append(quickTiles(links));
@@ -284,11 +284,11 @@ function removeEntryForm(name,anchor,entries) {
   editor.append(box);
 }
 const records={
-  articles:{title:'Articles',add:'Add an article',singular:'article',endpoint:'article',fields:[
+  articles:{title:'Blog posts',add:'Add a blog post',singular:'blog post',endpoint:'article',fields:[
     {id:'title',label:'Title',required:true},
     {id:'topic',label:'Topic',required:true},
-    {id:'summary',label:'Summary',kind:'long',required:true,hint:'Shown on the article card and at the top of the article.'},
-    {id:'body',label:'Article text',kind:'long',rows:12,required:true,hint:'Use a blank line between paragraphs.'},
+    {id:'summary',label:'Summary',kind:'long',required:true,hint:'Shown on the blog card and at the top of the post.'},
+    {id:'body',label:'Post text',kind:'long',rows:12,required:true,hint:'Use a blank line between paragraphs.'},
     {id:'sample',label:'Label this as a sample',kind:'check'}
   ]},
   books:{title:'Books',add:'Add a book',singular:'book',endpoint:'book',fields:[

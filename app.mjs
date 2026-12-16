@@ -16,7 +16,7 @@ const hosted=origin.protocol==='https:';
 if(!hosted&&(origin.protocol!=='http:'||!['127.0.0.1','localhost'].includes(origin.hostname))) throw new Error('Use HTTPS for a hosted editor.');
 const store=await openStore();
 await importInitialContent(store);
-await content.applyProfessorProfileUpdate(store);
+await content.applySiteContentUpdates(store);
 const app=express();
 const derive=promisify(scrypt);
 const hash=value=>createHash('sha256').update(value).digest('hex');

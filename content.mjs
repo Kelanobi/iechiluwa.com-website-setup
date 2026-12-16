@@ -6,7 +6,7 @@ import {load} from 'cheerio';
 
 export const root = dirname(fileURLToPath(import.meta.url));
 export const site = join(root, 'site');
-export const pages = {'index.html':'Home','about.html':'About','research.html':'Research','consultancy.html':'Consultancy','publications.html':'Publications','articles.html':'Articles','teaching.html':'Teaching & Leadership','contact.html':'Contact'};
+export const pages = {'index.html':'Home','about.html':'About','research.html':'Research','consultancy.html':'Consultancy','publications.html':'Publications','articles.html':'Blog','teaching.html':'Teaching & Leadership','contact.html':'Contact'};
 export const themes = {'media-conflict':'Media and conflict','womens-advocacy':'Women’s advocacy','digital-religion':'Digital religion','online-deception':'Online deception',identity:'Society and identity'};
 const knownSections = ['conflict-resistance','online-deception','media-identity','digital-religion'];
 const own = (record,key) => Object.hasOwn(record,key);
@@ -80,8 +80,8 @@ function page(files,name) {
 }
 function save(files,name,$) { files[name]=$.html(); }
 
-export async function applyProfessorProfileUpdate(store) {
-  const needsUpdate=state=>(!state.professorProfileUpdated||!state.homepageArticleLinkRestored)&&
+export async function applySiteContentUpdates(store) {
+  const needsUpdate=state=>(!state.professorProfileUpdated||!state.homepageArticleLinkRestored||!state.blogLabelsUpdated)&&
     (state.revision||state.account||state.seedImported);
   if(!needsUpdate(await store.read())) return;
   await store.transaction(state=>{
@@ -103,18 +103,44 @@ export async function applyProfessorProfileUpdate(store) {
         const $=page(files,'index.html');
         const menu=$('header #nav');
         if(menu.length&&!menu.find('a[href="articles.html"]').length){
-          const item=$('<a href="articles.html">Articles</a>');
+          const item=$('<a href="articles.html">Blog</a>');
           const teaching=menu.children('a[href="teaching.html"]').first();
           if(teaching.length) teaching.before(item);
           else menu.append(item);
           save(files,'index.html',$);
         }
       }
+      if(!state.blogLabelsUpdated) updateBlogLabels(files);
     }
     state.professorProfileUpdated=true;
     state.homepageArticleLinkRestored=true;
+    state.blogLabelsUpdated=true;
     state.revision++;
   });
+}
+function updateBlogLabels(files) {
+  for(const [name,source] of Object.entries(files)){
+    if(typeof source!=='string'||!(own(pages,name)||name.startsWith('article-')&&name.endsWith('.html'))) continue;
+    const $=load(source);
+    const before=$.html();
+    $('header #nav a[href="articles.html"]').filter((_,a)=>$(a).text().trim()==='Articles').text('Blog');
+    if(name==='articles.html'){
+      const title=$('title');
+      title.text(title.text().replace(/^Articles(?=\s*\||$)/,'Blog'));
+      $('#main h1').filter((_,h)=>$(h).text().trim()==='Articles').text('Blog');
+      $('meta[name="description"][content^="Short articles on "]').attr('content',(_,value)=>value.replace('Short articles on ','Short posts on '));
+      $('.article-grid[aria-label="Articles"]').attr('aria-label','Blog posts');
+      $('.article-grid[aria-label="Sample articles"]').attr('aria-label','Sample posts');
+      $('.article-preview-note').filter((_,p)=>$(p).text()==='The articles below are samples for the website preview.')
+        .text('The posts below are samples for the website preview.');
+    } else if(name.startsWith('article-')){
+      $('.article-back').filter((_,a)=>$(a).text().trim()==='Back to articles').text('Back to blog');
+      $('.article-pager[aria-label="More articles"]').attr('aria-label','More blog posts');
+      $('.article-preview-note').filter((_,p)=>$(p).text()==='Sample article for the website preview.')
+        .text('Sample post for the website preview.');
+    }
+    if($.html()!==before) save(files,name,$);
+  }
 }
 function add($,parent,tag,value,attrs={}) {
   const node=$('<'+tag+'>').attr(attrs);
@@ -267,7 +293,7 @@ export function updateArticle(files,data) {
     else records[index]=record;
   }
   const $=page(files,'articles.html');
-  const grid=$('.article-grid').empty().attr('aria-label','Articles');
+  const grid=$('.article-grid').empty().attr('aria-label','Blog posts');
   $('#main .article-preview-note').remove();
   for(const item of records) {
     const card=add($,grid,'article',null,{id:item.id,class:'article-card'});
@@ -283,15 +309,15 @@ export function updateArticle(files,data) {
     detail('title').text(item.title+' | Professor Innocent Chiluwa');
     detail('meta[name="description"]').attr('content',item.summary);
     const main=detail('#main').empty();
-    add(detail,main,'a','Back to articles',{href:'articles.html#'+item.id,class:'article-back'});
+    add(detail,main,'a','Back to blog',{href:'articles.html#'+item.id,class:'article-back'});
     const article=add(detail,main,'article',null,{class:'article-reading'});
     const heading=add(detail,article,'div',null,{class:'page-head article-heading'});
     add(detail,heading,'p',item.topic,{class:'article-topic'});
     add(detail,heading,'h1',item.title);
     add(detail,heading,'p',item.summary,{class:'deck'});
-    if(item.sample) add(detail,heading,'p','Sample article for the website preview.',{class:'article-preview-note'});
+    if(item.sample) add(detail,heading,'p','Sample post for the website preview.',{class:'article-preview-note'});
     paragraphs(detail,add(detail,article,'div',null,{class:'article-copy'}),item.body);
-    const pager=add(detail,main,'nav',null,{class:'article-pager','aria-label':'More articles'});
+    const pager=add(detail,main,'nav',null,{class:'article-pager','aria-label':'More blog posts'});
     for(const [other,label,rel] of [[i-1,'Previous','prev'],[i+1,'Next','next']]){
       const neighbour=records[other];
       if(neighbour) add(detail,pager,'a',label,{href:'article-'+neighbour.id+'.html',rel,'aria-label':label+': '+neighbour.title});
